@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Tests;
+namespace App\Tests\Controller;
 
 use App\Factory\ProductFactory;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
-class ProductTest extends WebTestCase
+class ProductControllerTest extends WebTestCase
 {
     use Factories, ResetDatabase;
     public function testProductList(): void
@@ -23,7 +23,7 @@ class ProductTest extends WebTestCase
         $json = $client->getResponse()->getContent();
         $data = json_decode($json, true);
 
-        self::assertCount(10, $data['products']);
+        self::assertCount(15, $data['products']);
     }
 
     public function testProductShow(): void {
@@ -54,8 +54,8 @@ class ProductTest extends WebTestCase
         $pdotuctId = $product->getId();
 
         $client->jsonRequest('POST', "/product/update/$pdotuctId", [
-            'name' => 'Czerwona bluza'
-            // 'name' => ''
+            'name' => 'Czerwona bluza',
+            'price' => 230
         ]);
         $this->assertResponseIsSuccessful();
         // self::assertResponseStatusCodeSame(422);
@@ -66,5 +66,32 @@ class ProductTest extends WebTestCase
         self::assertSame('Product updated', $data['message']);
     }
 
+    public function testProductAddFailed(): void {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', "/product/add", [
+            'name' => 'Czerwona bluza',
+        ]);
+        self::assertResponseStatusCodeSame(422);
+
+        $json = $client->getResponse()->getContent();
+        $data = json_decode($json, true);
+        
+        self::assertSame('price: This value should not be null.', $data['detail']);
+    }
+    public function testProductAddSuccess(): void {
+        $client = static::createClient();
+
+        $client->jsonRequest('POST', "/product/add", [
+            'name' => 'Czerwona bluza',
+            'price' => 300
+        ]);
+        self::assertResponseIsSuccessful();
+
+        $json = $client->getResponse()->getContent();
+        $data = json_decode($json, true);
+        
+        self::assertSame('Product added', $data['message']);
+    }
 
 }

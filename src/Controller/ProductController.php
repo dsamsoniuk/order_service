@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Dto\ProductDto;
 use App\Entity\Product;
 use App\Repository\ProductRepository;
+use App\Service\ProductService;
 use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Psr\Log\LoggerInterface;
@@ -24,7 +25,7 @@ final class ProductController extends AbstractController
         ProductRepository $productRepo
     ): JsonResponse
     {
-        $products = $productRepo->findBy([], limit: 10);
+        $products = $productRepo->findBy([], limit: 15);
 
         return $this->json([
             'products' => $products
@@ -42,24 +43,25 @@ final class ProductController extends AbstractController
     }
 
     #[Route('/update/{product}', name: 'app_product_update', methods: ['POST'])]
+    #[Route('/add', name: 'app_product_add', methods: ['POST'])]
     public function update(
         ?Product $product, 
         #[MapRequestPayload()] ProductDto $productDto,
-        EntityManagerInterface $em,
+        ProductService $productService,
         LoggerInterface $logger
         ): JsonResponse
     {
+        $isNew = $product === null;
 
-        if ($product == null) {
-            return $this->json(['message' => 'Product not found'], 404);
+        if ($isNew) {
+            $product = new Product();
         }
 
         try {
-            $product->setName($productDto->name);
-            $em->persist($product);
-            $em->flush();
+            $productService->update($product, $productDto);
+            $message = $isNew ? "Product added" : "Product updated";
 
-            return $this->json(['message' => 'Product updated']);
+            return $this->json(['message' => $message]);
 
         } catch (Exception $e) {
             $logger->error('Product update error', [

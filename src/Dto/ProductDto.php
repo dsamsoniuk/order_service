@@ -8,5 +8,8 @@ class ProductDto
 {
     #[Assert\NotBlank()]
     public string $name = '';
+    public string $description = '';
+    #[Assert\NotNull()]
+    public ?int $price = null;
 
 }
