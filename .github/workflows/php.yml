@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  APP_ENV: test
+  DATABASE_URL: "mysql://test:test@127.0.0.1:3307/test?serverVersion=8.0&charset=utf8mb4"
+
 jobs:
   build:
 
