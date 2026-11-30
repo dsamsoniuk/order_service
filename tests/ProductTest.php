@@ -54,16 +54,16 @@ class ProductTest extends WebTestCase
         $pdotuctId = $product->getId();
 
         $client->jsonRequest('POST', "/product/update/$pdotuctId", [
-            // 'name' => 'Czerwona bluza'
-            'name' => ''
+            'name' => 'Czerwona bluza'
+            // 'name' => ''
         ]);
-        // $this->assertResponseIsSuccessful();
-        self::assertResponseStatusCodeSame(422);
+        $this->assertResponseIsSuccessful();
+        // self::assertResponseStatusCodeSame(422);
 
         $json = $client->getResponse()->getContent();
         $data = json_decode($json, true);
-        dump($data);
-        // self::assertSame('Bluza niebieska', $data['name']);
+        
+        self::assertSame('Product updated', $data['message']);
     }
 
 
