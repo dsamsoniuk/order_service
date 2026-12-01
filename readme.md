@@ -22,3 +22,19 @@ php bin/console doctrine:migrations:migrate
 ```
 docker compose up
 ```
+
+### Route
+
+```
+  Name                     Method   Path                           
+ ------------------------ -------- ------------------------------- 
+  api_basket_index         GET      /api/basket                    
+  api_basket_add_product   GET      /api/basket/add/{product}      
+  app_main                 GET      /main                          
+  api_order_create         POST     /api/order/create              
+  api_product_list         GET      /api/product/list              
+  api_product_show         GET      /api/product/show/{product}    
+  api_product_update       PATCH    /api/product/update/{product}  
+  api_product_add          POST     /api/product/add               
+ ------------------------ -------- ------------------------------- 
+ ```
