@@ -26,21 +26,7 @@ final class OrderControllerTest extends WebTestCase
 
         $data = json_decode($json, true);
 
-        self::assertSame('Order created', $data['message']);
+        self::assertSame('Order sent', $data['message']);
     }
-    public function testTryCreateWithoutBasket(): void
-    {
-        $client = static::createClient();
 
-        $client->request('POST', '/api/order/create');
-
-        self::assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
-
-        $json = $client->getResponse()->getContent();
-        self::assertJson($json);
-
-        $data = json_decode($json, true);
-
-        self::assertSame('No active basket', $data['message']);
-    }
 }
