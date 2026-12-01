@@ -4,48 +4,64 @@ namespace App\Controller;
 
 use App\Entity\Basket;
 use App\Entity\Product;
+use App\Factory\BasketFactory;
+use App\Repository\BasketRepository;
 use App\Service\BasketService;
 use Exception;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
+#[Route('/api/basket', name: 'api_basket')]
 final class BasketController extends AbstractController
 {
-    #[Route('/basket/{basket}', name: 'app_basket', methods: ['GET'])]
-    public function index(?Basket $basket): JsonResponse
+    #[Route('', name: '_index', methods: ['GET'])]
+    public function index(BasketRepository $basketRepository): JsonResponse
     {
-        if ($basket === null) {
-            return $this->json(['message' => 'No basket']);
+        /**
+         * @var Basket $basket
+         */
+        $basket = $basketRepository->findOneBy(['active' => true]);
+        $message = '';
+        if ($basket == null) {
+            $basket = BasketFactory::createOne();
+            $message = 'koszyk utworzony';
         }
         
         return $this->json([
+            'message' => $message,
             'products' => $basket->getProducts()->toArray(),
         ]);
     }
 
-    #[Route('/basket/{basket}/add/{product}', name: 'app_basket_add_product', methods: ['GET'])]
+    #[Route('/add/{product}', name: '_add_product', methods: ['GET'])]
     public function addProduct(
-        ?Basket $basket, 
         ?Product $product,
+        BasketRepository $basketRepository, 
         BasketService $basketService
         ): JsonResponse
     {
 
         try {
-            if ($basket === null) {
-                throw new Exception('No basket');
-            }
             if ($product === null) {
                 throw new Exception('No product');
             }
+            /**
+             * @var Basket $basket
+             */
+            $basket = $basketRepository->findOneBy(['active' => true]);
+
+            if ($basket == null) {
+                throw new Exception('No basket');
+            }
 
             $basketService->addProduct($basket, $product);
+
             return $this->json(['message' => 'Product added']);
 
         } catch (Exception $e) {
-            return $this->json(['message' => $e->getMessage()]);
+            return $this->json(['message' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
     }

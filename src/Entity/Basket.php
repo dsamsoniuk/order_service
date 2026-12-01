@@ -15,8 +15,6 @@ class Basket
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\ManyToOne(inversedBy: 'baskets')]
-    private ?User $user = null;
 
     /**
      * @var Collection<int, Product>
@@ -24,26 +22,21 @@ class Basket
     #[ORM\ManyToMany(targetEntity: Product::class)]
     private Collection $product;
 
+    #[ORM\Column]
+    private bool $active = true;
+
+    #[ORM\OneToOne(mappedBy: 'basket', cascade: ['persist', 'remove'])]
+    private ?Order $clientOrder = null;
+
     public function __construct()
     {
         $this->product = new ArrayCollection();
+        $this->active = true;
     }
 
     public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function getUser(): ?User
-    {
-        return $this->user;
-    }
-
-    public function setUser(?User $user): static
-    {
-        $this->user = $user;
-
-        return $this;
     }
 
     /**
@@ -81,6 +74,40 @@ class Basket
     public function removeProduct(Product $product): static
     {
         $this->product->removeElement($product);
+
+        return $this;
+    }
+
+    public function isActive(): ?bool
+    {
+        return $this->active;
+    }
+
+    public function setActive(bool $active): static
+    {
+        $this->active = $active;
+
+        return $this;
+    }
+
+    public function getClientOrder(): ?Order
+    {
+        return $this->clientOrder;
+    }
+
+    public function setClientOrder(?Order $clientOrder): static
+    {
+        // unset the owning side of the relation if necessary
+        if ($clientOrder === null && $this->clientOrder !== null) {
+            $this->clientOrder->setBasket(null);
+        }
+
+        // set the owning side of the relation if necessary
+        if ($clientOrder !== null && $clientOrder->getBasket() !== $this) {
+            $clientOrder->setBasket($this);
+        }
+
+        $this->clientOrder = $clientOrder;
 
         return $this;
     }

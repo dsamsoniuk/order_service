@@ -16,7 +16,7 @@ class ProductControllerTest extends WebTestCase
         $client = static::createClient();
         ProductFactory::createMany(15);
 
-        $client->request('GET', '/product/list');
+        $client->request('GET', '/api/product/list');
         $this->assertResponseIsSuccessful();
 
 
@@ -35,7 +35,7 @@ class ProductControllerTest extends WebTestCase
         ]);
         $pdotuctId = $product->getId();
 
-        $client->request('GET', "/product/show/$pdotuctId");
+        $client->request('GET', "/api/product/show/$pdotuctId");
         $this->assertResponseIsSuccessful();
 
         $json = $client->getResponse()->getContent();
@@ -53,7 +53,7 @@ class ProductControllerTest extends WebTestCase
         ]);
         $pdotuctId = $product->getId();
 
-        $client->jsonRequest('POST', "/product/update/$pdotuctId", [
+        $client->jsonRequest('PATCH', "/api/product/update/$pdotuctId", [
             'name' => 'Czerwona bluza',
             'price' => 230
         ]);
@@ -69,7 +69,7 @@ class ProductControllerTest extends WebTestCase
     public function testProductAddFailed(): void {
         $client = static::createClient();
 
-        $client->jsonRequest('POST', "/product/add", [
+        $client->jsonRequest('POST', "/api/product/add", [
             'name' => 'Czerwona bluza',
         ]);
         self::assertResponseStatusCodeSame(422);
@@ -82,7 +82,7 @@ class ProductControllerTest extends WebTestCase
     public function testProductAddSuccess(): void {
         $client = static::createClient();
 
-        $client->jsonRequest('POST', "/product/add", [
+        $client->jsonRequest('POST', "/api/product/add", [
             'name' => 'Czerwona bluza',
             'price' => 300
         ]);

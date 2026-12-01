@@ -17,14 +17,17 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Polyfill\Intl\Normalizer\Normalizer;
 
-#[Route('/product', name: 'app_product')]
+#[Route('/api/product', name: 'api_product')]
 final class ProductController extends AbstractController
 {
-    #[Route('/list', name: 'app_product_list', methods: ['GET'])]
+    #[Route('/list', name: '_list', methods: ['GET'])]
     public function index(
         ProductRepository $productRepo
     ): JsonResponse
     {
+        /**
+         * @var array<Product> $products
+         */
         $products = $productRepo->findBy([], limit: 15);
 
         return $this->json([
@@ -32,7 +35,7 @@ final class ProductController extends AbstractController
         ]);
     }
 
-    #[Route('/show/{product}', name: 'app_product_show', methods: ['GET'])]
+    #[Route('/show/{product}', name: '_show', methods: ['GET'])]
     public function show(?Product $product): JsonResponse
     {
 
@@ -42,8 +45,8 @@ final class ProductController extends AbstractController
         return $this->json($product);
     }
 
-    #[Route('/update/{product}', name: 'app_product_update', methods: ['POST'])]
-    #[Route('/add', name: 'app_product_add', methods: ['POST'])]
+    #[Route('/update/{product}', name: '_update', methods: ['PATCH'])]
+    #[Route('/add', name: '_add', methods: ['POST'])]
     public function update(
         ?Product $product, 
         #[MapRequestPayload()] ProductDto $productDto,

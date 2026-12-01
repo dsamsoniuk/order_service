@@ -4,7 +4,6 @@ namespace App\Tests\Controller;
 
 use App\Factory\BasketFactory;
 use App\Factory\ProductFactory;
-use App\Factory\UserFactory;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
@@ -16,15 +15,12 @@ final class BasketControllerTest extends WebTestCase
     {
 
         $client = static::createClient();
-        $fakeUser = UserFactory::createOne();
 
-        $fakeBasket = BasketFactory::createOne([
-            'user' => $fakeUser,
+        BasketFactory::createOne([
             'addProducts' => ProductFactory::createMany(3)
         ]);
 
-        $basketId = $fakeBasket->getId();
-        $client->jsonRequest('GET', "/basket/{$basketId}");
+        $client->jsonRequest('GET', "/api/basket");
 
         self::assertResponseIsSuccessful();
 
@@ -35,18 +31,13 @@ final class BasketControllerTest extends WebTestCase
     }
     public function testAddProductToBasket(): void
     {
-
         $client = static::createClient();
-        $fakeUser = UserFactory::createOne();
 
-        $fakeBasket = BasketFactory::createOne([
-            'user' => $fakeUser,
-        ]);
+        $basket = BasketFactory::createOne();
         $fakeProduct = ProductFactory::createOne();
-
-        $basketId = $fakeBasket->getId();
         $productId = $fakeProduct->getId();
-        $client->jsonRequest('GET', "/basket/{$basketId}/add/{$productId}");
+    
+        $client->jsonRequest('GET', "/api/basket/add/{$productId}");
 
         self::assertResponseIsSuccessful();
 
@@ -54,10 +45,11 @@ final class BasketControllerTest extends WebTestCase
         $data = json_decode($json, true);
         
         self::assertSame("Product added", $data['message']);
+
         /**
          * Verifing
          */
-        $client->jsonRequest('GET', "/basket/{$basketId}");
+        $client->jsonRequest('GET', "/api/basket");
 
         self::assertResponseIsSuccessful();
 
