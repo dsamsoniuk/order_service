@@ -11,11 +11,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 final class MainController extends AbstractController
 {
     #[Route('/main', name: 'app_main', methods: ['GET'])]
-    public function index(EventDispatcherInterface $dispatcher): JsonResponse
+    public function index(): JsonResponse
     {
-
-        $dispatcher->dispatch(new OrderCreate());
-
 
         return $this->json([
             'message' => 'Welcome to your new controller!',
