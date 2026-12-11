@@ -19,7 +19,7 @@ class OrderService {
     {
         try {
             /**
-             * @var Basket $basket
+             * @var ?Basket $basket
              */
             $basket = $this->basketRepository->findOneBy(['active' => true]);
 
