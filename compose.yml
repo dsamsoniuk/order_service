@@ -51,6 +51,7 @@ services:
       container_name: apache_order
       ports:
         - "80:80"  
+        - "443:443"  
       depends_on:
         - php_order  
       networks:
@@ -58,7 +59,8 @@ services:
       volumes:
         - ./:/app
         - ./docker/apache_httpd.conf:/usr/local/apache2/conf/httpd.conf
-
+        - ./docker/certs/localhost.crt:/usr/local/apache2/conf/server.crt
+        - ./docker/certs/localhost.key:/usr/local/apache2/conf/server.key
 volumes:
   db-data:                           
 
