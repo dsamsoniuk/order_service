@@ -4,6 +4,7 @@ namespace App\Service\SMSService;
 
 use Exception;
 use Psr\Log\LoggerInterface;
+use SoapFault;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class SMSService {
@@ -51,7 +52,7 @@ class SMSService {
                 'code' => 4,
             ]];
 
-        } catch (Exception $e) {
+        } catch (SoapFault|Exception $e) {
             $this->logger->emergency($e->getMessage(), [
                 'message' => $e->getMessage(),
                 'code' => $e->getCode(),

@@ -21,7 +21,13 @@ class SMSClient implements SMSClientInterface {
         if ($path == null) {
             throw new SMSClientException("Path wsdl is empty", 3);
         }
-        $this->client = new SoapClient($path);
+        
+        $this->client = new SoapClient($path, [
+            'login'      => $username,
+            'password'   => $password,
+            'trace'      => true, // Turn on __getLastRequest()
+            'exceptions' => true, // SoapFault
+        ]);
     }
     public function request(string $method, ?array $params = null): mixed{
 
